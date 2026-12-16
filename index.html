@@ -99,7 +99,7 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .smsg{font-size:22px;font-weight:700;color:#0b6b56;background:#ffffffd9;border-radius:999px}
 .rpill{display:inline-flex;align-items:center;gap:6px;padding:4px 16px;border-radius:999px;font-size:22px;font-weight:700}
 .rrow{display:flex;align-items:center;gap:14px;padding:0 14px;border-radius:14px;background:#fff1d9;animation:fadein .4s both}
-.rrow.ok{background:#e2f6ee}.rrow.lis{background:#eef3f7}.rrow.lis.ok{background:#e6f1fb}
+.rrow.ok{background:#e2f6ee}.rrow.lis{background:#eef3f7}.rrow.qz{border:2px solid #f0a23a}.rrow.qz.ok{border-color:#1f9e6e}.rrow.lis.ok{background:#e6f1fb}
 .rrow .rc{flex:none;min-width:46px;height:34px;border-radius:999px;background:var(--tq);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
 .ocard b{color:var(--tq)}
 .rrow .rt{flex:1;font-size:22px;font-weight:600}
@@ -593,16 +593,16 @@ Q.forEach((q,k)=>{const n=25+k;R[n]={r:()=>{let body='';
    toast((ok?'✔ ':'')+q[ok?'ok':'bad'],ok?'ok':'bad',0);sfx(ok?'ok':'bad');enableNext()}}}});
 
 R[30]={r:()=>{const sc=qScore(),pass=sc>=4,rows=[...OUT,LIS];
- const res=rows.map(([c,t,re,mx,cr])=>{const v=oScore(re);return {c,t,v,mx,ok:v>=cr,lis:c==='🎧'}});
+ const res=rows.map(([c,t,re,mx,cr])=>{const v=oScore(re);return {c,t,v,mx,ok:v>=cr,lis:c==='🎧'}});res.push({c:'🏆',t:'Quiz',v:sc,mx:5,ok:pass,lis:true,quiz:true});
  const all=pass&&res.slice(0,4).every(r=>r.ok);
  const msg=all?`Excellent work${nm()}! You are a Hobby Club star!`:pass?`Great job${nm()}! Practise a little more.`:`Good try${nm()}! Let’s practise and try again.`;
  return `<div class="a up" style="${box(40,262,190,302)}">${im('char_ahmed_cheer')}</div><div class="a up" style="${box(1050,262,190,290,'animation-delay:.2s')}">${im('char_noor_cheer')}</div>
  <div class="a card fade" style="${box(250,86,780,520)}"></div>
  <div class="a center" style="${box(270,98,740,46,'font-size:34px;font-weight:700;color:#1f6fd1')}">${esc(S.name||'Friend')}</div>
- <div class="a center" style="${box(270,148,740,44,'gap:14px')}"><span class="rpill" style="background:#fff3d6;color:#7a4b00">⭐ ${S.stars} star${S.stars===1?'':'s'}</span><span class="rpill" style="background:${pass?'#dff5ec':'#fde6df'};color:${pass?'#0b6b56':'#8a2f17'}">🏆 Quiz ${sc} / 5</span></div>
- ${res.map((r,k)=>`<div class="a rrow${r.ok?' ok':''}${r.lis?' lis':''}" style="${box(280,206+k*56,720,48,`animation-delay:${.3+k*.15}s`)}"><span class="rc">${r.c}</span><span class="rt">${r.t}</span><span class="rv">${r.v} / ${r.mx}</span><span class="rs">${r.ok?'✔ Achieved':'↻ Needs practice'}</span></div>`).join('')}
- <div class="a center" style="${box(270,488,740,44,`font-size:24px;font-weight:700;color:${all?'#0b6b56':'#9a5a00'}`)}">${msg}</div>
- ${pass?`<button class="btn tq" id="cont" style="${box(520,540,240,56)}">Continue</button>`:`<button class="btn" id="retry" style="${box(380,540,280,56)}">Try the quiz again</button><button class="btn tq" id="tomenu" style="${box(680,540,220,56)}">Menu</button>`}
+ <div class="a center" style="${box(270,148,740,44,'gap:14px')}"><span class="rpill" style="background:#fff3d6;color:#7a4b00">⭐ ${S.stars} star${S.stars===1?'':'s'}</span></div>
+ ${res.map((r,k)=>`<div class="a rrow${r.ok?' ok':''}${r.lis?' lis':''}${r.quiz?' qz':''}" style="${box(280,198+k*50,720,44,`animation-delay:${.3+k*.15}s`)}"><span class="rc">${r.c}</span><span class="rt">${r.t}</span><span class="rv">${r.v} / ${r.mx}</span><span class="rs">${r.ok?'✔ Achieved':'↻ Needs practice'}</span></div>`).join('')}
+ <div class="a center" style="${box(270,498,740,40,`font-size:24px;font-weight:700;color:${all?'#0b6b56':'#9a5a00'}`)}">${msg}</div>
+ ${pass?`<button class="btn tq" id="cont" style="${box(520,546,240,52)}">Continue</button>`:`<button class="btn" id="retry" style="${box(380,546,280,52)}">Try the quiz again</button><button class="btn tq" id="tomenu" style="${box(680,546,220,52)}">Menu</button>`}
  ${chrome({chip:'My Results'})}`},
  i:()=>{const sc=qScore(),pass=sc>=4;
   if(pass){S.passed=1;S.score=sc;if(!S.done.quiz){S.done.quiz=1;S.fresh='quiz'}later(()=>{sfx('cheer');burst(640,300)},500);play('aud_s30_pass');$('#cont').onclick=()=>{sfx('click');go(31)}}
