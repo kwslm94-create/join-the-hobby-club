@@ -424,7 +424,7 @@ function matchSlide(n,chip,words,pics,end,aid){R[n]={r:()=>`<h1 class="ttl ink">
  i:()=>{play(aid);later(()=>{const t=$('.tag');if(t)demoDrag(t,[640,420])},700);let c=0;$$('.tag').forEach(t=>drag(t,(tg,back)=>{
   if(tg&&tg.dataset.drop===t.dataset.w&&!tg.classList.contains('full')){tg.classList.add('full');tg.textContent='';t.style.transform='';t.dataset.lock=1;t.classList.add('placed');
    const d=rel(tg);t.style.left=(d.x+d.w/2-100)+'px';t.style.top=(d.y+d.h/2-35)+'px';rec(`s${n}_${t.dataset.w}`,true);sfx('ok');c++;
-   if(c===4){toast(`<span style="font-size:34px;vertical-align:middle">👏</span> Well done${nm()}!`,'ok',0);actDone();later(()=>sfx('clap'),1200);enableNext()}else toast(`Great job${nm()}!`,'ok')}
+   if(c===4){toast(`<span style="font-size:34px;vertical-align:middle">👏</span> Well done${nm()}!`,'ok',0);actDone();later(()=>sfx('cheer'),1200);enableNext()}else toast(`Great job${nm()}!`,'ok')}
   else{back();if(tg){rec(`s${n}_${t.dataset.w}`,false);sfx('bad');toast('Try again!','bad')}}}))}}}
 matchSlide(15,'Activity 1A',['play','read','draw','sing'],['draw','sing','play','read'],'Well done! You matched all the words.','aud_s15_instruction');
 matchSlide(16,'Activity 1B',['watch','brush','wash','go'],['go','watch','brush','wash'],'Well done! You know all eight words.','aud_s16_instruction');
