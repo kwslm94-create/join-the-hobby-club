@@ -232,17 +232,20 @@ const wait=ms=>new Promise(r=>later(r,ms));
 /* ---------- audio: the author's recordings, with cue points ---------- */
 let curA=null;
 function stopAudio(){if(curA){const f=curA.__fin;curA.pause();curA=null;if(f)f(false)}}
-const AUD={};function getA(id){let a=AUD[id];if(!a){a=new Audio('aud/'+id+'.mp3');a.preload='auto';AUD[id]=a}return a}
+const AUD={},MAIN=new Audio();MAIN.preload='auto';MAIN.setAttribute('playsinline','');
+function getA(id){const u='aud/'+id+'.mp3';if(MAIN.__id!==id){MAIN.__id=id;MAIN.src=u;MAIN.onloadedmetadata=null}AUD[id]=MAIN;return MAIN}
 function play(id,cues=[]){const tok=TOK;return new Promise(res=>{stopAudio();const a=getA(id);try{a.currentTime=0}catch(e){}curA=a;let done=false,ci=0;
  const run=()=>{while(ci<cues.length&&a.currentTime>=cues[ci][0]){const f=cues[ci++][1];if(tok===TOK)f()}};
  const iv=setInterval(run,40);timers.push(iv);
- const fin=ok=>{if(done)return;done=true;clearInterval(iv);if(a.__fin===fin)a.__fin=null;if(ok&&tok===TOK)while(ci<cues.length)cues[ci++][1]();res(ok&&tok===TOK&&curA===a)};a.__fin=fin;
+ const fin=ok=>{if(done)return;done=true;clearInterval(iv);if(ok&&tok===TOK){const n=$('#next');if(n&&!n.disabled){n.classList.remove('glow');void n.offsetWidth;n.classList.add('glow')}}if(a.__fin===fin)a.__fin=null;if(ok&&tok===TOK)while(ci<cues.length)cues[ci++][1]();res(ok&&tok===TOK&&curA===a)};a.__fin=fin;
  a.onended=()=>fin(true);a.onerror=()=>fin(true);
- const guard=()=>{const d=isFinite(a.duration)&&a.duration>0?a.duration:null;later(()=>fin(true),((d||20)+1.5)*1000)};if(a.readyState>=1)guard();else{a.onloadedmetadata=guard;later(()=>{if(!(a.readyState>=1))fin(true)},25000)}
+ const guard=()=>{const d=isFinite(a.duration)&&a.duration>0?a.duration:null;later(()=>fin(true),((d||20)+1.5)*1000)};if(a.readyState>=1){a.onloadedmetadata=null;guard()}else{a.onloadedmetadata=guard;later(()=>{if(!(a.readyState>=1))fin(true)},25000)}
  a.play().catch(()=>{cues.forEach(([t,f])=>later(()=>{if(tok===TOK)f()},t*1000));ci=cues.length;later(()=>fin(true),(cues.length?cues[cues.length-1][0]:0)*1000+1500)})})}
 const SFXF={click:'sfx_click',ok:'sfx_correct',bad:'sfx_wrong',star:'sfx_star',ding:'sfx_ding',cheer:'sfx_cheer',clap:'sfx_clap'},SFXA={};
 Object.entries(SFXF).forEach(([k,f])=>{const a=new Audio('aud/'+f+'.mp3');a.preload='auto';SFXA[k]=a});
-function sfx(k){if(k==='bad')S.err++;try{const a=SFXA[k].cloneNode();a.volume=.8;a.play().catch(()=>{})}catch(e){}}
+const AC=(()=>{try{return new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}})(),SFXB={};
+function loadSfx(){if(!AC)return;Object.entries(SFXF).forEach(([k,f])=>{fetch('aud/'+f+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SFXB[k]=buf}).catch(()=>{})})}
+function sfx(k){if(k==='bad')S.err++;try{if(AC&&SFXB[k]){if(AC.state!=='running')AC.resume();const src=AC.createBufferSource(),g=AC.createGain();g.gain.value=.8;src.buffer=SFXB[k];src.connect(g).connect(AC.destination);src.start();return}const a=SFXA[k].cloneNode();a.volume=.8;a.play().catch(()=>{})}catch(e){}}
 
 /* ---------- media names ---------- */
 const VI={play:'img_v01_play',read:'img_v02_read',draw:'img_v03_draw',sing:'img_v04_sing',watch:'img_v05_watch',brush:'img_v06_brush',wash:'img_v07_wash',go:'img_v08_go'};
@@ -255,7 +258,7 @@ const ENDS={plays:['play','s'],reads:['read','s'],draws:['draw','s'],sings:['sin
 const hl=s=>s.replace(/\b(plays|reads|draws|sings|watches|brushes|washes|goes)\b/g,w=>{const[b,e]=ENDS[w];return `${b}<span class="${e==='s'?'es-s':'es-es'}">${e}</span>`});
 function chrome(o){return `${o.chip?`<div class="chip">${o.chip}</div>`:''}${o.stars?`<div class="starbox" id="starbox">${im('icon_star','')}<span>Stars: <b id="starn">${S.stars}</b></span></div>`:''}
  ${o.back?`<button class="nb" style="left:33px" data-go="${o.back}" aria-label="Back">${im('btn_back','')}</button>`:''}${o.home?`<button class="nb" style="left:120px" data-go="6" aria-label="Home (menu)">${im('btn_home','')}</button>`:''}
- ${o.next?`<button class="next" id="next" data-go="${o.nextTo}" ${o.next==='off'?'disabled':''}>${o.label||'NEXT'}&nbsp; ▶</button>`:''}<div class="toast" id="toast"></div>`}
+ ${o.next?`<button class="next${o.next==='on'?' glow':''}" id="next" data-go="${o.nextTo}" ${o.next==='off'?'disabled':''}>${o.label||'NEXT'}&nbsp; ▶</button>`:''}<div class="toast" id="toast"></div>`}
 const ACT={15:1,16:1,17:1,19:1,21:1,22:1};
 function actDone(){if(!ACT[CUR]||S.act[CUR])return;S.act[CUR]=1;const ft=!S.err;S.stars=Math.min(14,S.stars+1);later(()=>{const n=$('#next');if(n)addStar(n,true)},500);if(ft)later(()=>sfx('ding'),1500)}
 function enableNext(){const b=$('#next');if(b&&b.disabled){b.disabled=false;b.classList.add('glow')}}
@@ -421,7 +424,7 @@ function matchSlide(n,chip,words,pics,end,aid){R[n]={r:()=>`<h1 class="ttl ink">
  i:()=>{play(aid);later(()=>{const t=$('.tag');if(t)demoDrag(t,[640,420])},700);let c=0;$$('.tag').forEach(t=>drag(t,(tg,back)=>{
   if(tg&&tg.dataset.drop===t.dataset.w&&!tg.classList.contains('full')){tg.classList.add('full');tg.textContent='';t.style.transform='';t.dataset.lock=1;t.classList.add('placed');
    const d=rel(tg);t.style.left=(d.x+d.w/2-100)+'px';t.style.top=(d.y+d.h/2-35)+'px';rec(`s${n}_${t.dataset.w}`,true);sfx('ok');c++;
-   if(c===4){toast(`<span style="font-size:34px;vertical-align:middle">👏</span> Well done${nm()}!`,'ok',0);later(()=>sfx('clap'),300);actDone();enableNext()}else toast(`Great job${nm()}!`,'ok')}
+   if(c===4){toast(`<span style="font-size:34px;vertical-align:middle">👏</span> Well done${nm()}!`,'ok',0);actDone();later(()=>sfx('clap'),1200);enableNext()}else toast(`Great job${nm()}!`,'ok')}
   else{back();if(tg){rec(`s${n}_${t.dataset.w}`,false);sfx('bad');toast('Try again!','bad')}}}))}}}
 matchSlide(15,'Activity 1A',['play','read','draw','sing'],['draw','sing','play','read'],'Well done! You matched all the words.','aud_s15_instruction');
 matchSlide(16,'Activity 1B',['watch','brush','wash','go'],['go','watch','brush','wash'],'Well done! You know all eight words.','aud_s16_instruction');
@@ -437,7 +440,7 @@ R[17]={r:()=>`<h1 class="ttl ink"><span class="ico">🎧</span>Listen and click.
   $$('.opt').forEach(o=>o.onclick=()=>{const j=+o.dataset.r,fb=$('#fb'+j),row=$$(`.opt[data-r="${j}"]`);
    if(+o.dataset.o===ROWS[j][2]){rec('s17_row'+j,true);o.classList.add('right');row.forEach(x=>x.disabled=true);const vw=ROWS[j][0].split(' ')[1],[vb,ve]=ENDS[vw];
     fb.style.color='#1f7a37';fb.innerHTML=`<div style="line-height:1.35"><div>✔ Yes!</div><div style="color:var(--ink);font-weight:600">${ROWS[j][0].replace(vw,`${vb}<span class="${ve==='s'?'es-s':'es-es'} endbig">${ve}</span>`)}</div><div class="endpill" style="background:${ve==='s'?'var(--or)':'var(--oc)'}">${vb} + ${ve}</div></div>`;sfx('ok');
-    if(++done===3){later(()=>sfx('cheer'),700);actDone();enableNext()}}
+    if(++done===3){actDone();later(()=>sfx('cheer'),1200);enableNext()}}
    else{rec('s17_row'+j,false);o.classList.add('wrong');anim(o,'shake');later(()=>o.classList.remove('wrong'),700);fb.style.color='#b23b3b';fb.textContent='Listen again.';sfx('bad')}})}};
 
 const G1=[['ahmed','Ahmed','He','play',' football.','#2f7fd8'],['noor','Noor','She','read',' a book.','#e85d9b'],['kitty','Kitty','It','sing',' a song.','#d39a00']];
@@ -502,7 +505,7 @@ R[21]={r:()=>`<h1 class="ttl ink"><span class="ico">🧺</span><span><span class
  i:()=>{play('aud_s21_instruction');later(()=>{const t=$('.tag');if(t)demoDrag(t,[640,470])},900);let c=0;
   $$('.tag').forEach(t=>drag(t,(tg,back)=>{const need=ENDS[t.dataset.w][1];
    if(tg&&tg.dataset.drop===need){t.style.transform='';t.dataset.lock=1;t.classList.add('placed');tg.querySelector('.bin').appendChild(t);rec('s21_'+t.dataset.w,true);sfx('ok');
-    if(++c===8){toast(`Super sorting${nm()}!`,'ok',0);later(()=>sfx('cheer'),400);actDone();enableNext()}}
+    if(++c===8){toast(`Super sorting${nm()}!`,'ok',0);actDone();later(()=>sfx('cheer'),1200);enableNext()}}
    else{back();if(tg){rec('s21_'+t.dataset.w,false);sfx('bad');toast('Look at the ending. -ch, -sh and -o take es.','bad',2600)}}}))}};
 
 const A5=[['read','Noor','reads','(read) a book.','She','#e85d9b',''],['wash','Ahmed','washes','(wash) his hands.','He','#2f7fd8','sh'],['go','Kitty','goes','(go) to the park.','It','#d39a00','o'],['play','Ahmed','plays','(play) football.','He','#2f7fd8','']];
@@ -646,6 +649,7 @@ R[33]={r:()=>`<div class="a" style="${box(140,105,1000,489,'background:#ffffffe8
 /* ---------- navigation ---------- */
 let CUR=0;function go(n){if(!R[n])return;CUR=n;S.err=0;TOK++;stopAudio();timers.forEach(clearTimeout);timers=[];slideEl.innerHTML=R[n].r();try{R[n].i()}catch(e){console.error(e)}}
 window.__go=go;
+document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}},{passive:true});
 const SECEND={16:'vocab',17:'listen',19:'grammar',22:'grammarB',23:'summary'};
 slideEl.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||b.disabled)return;sfx('click');
  if(b.id==='next'&&SECEND[CUR]){const k=SECEND[CUR];if(!S.done[k]){S.done[k]=1;S.fresh=k}go(6);return}
@@ -656,7 +660,7 @@ function preloadAll(){const q=PRE_Q;let k=0;
  const one=()=>{if(k>=q.length)return;const f=q[k++];let done=false;const nx=()=>{if(done)return;done=true;setTimeout(one,60)};setTimeout(nx,10000);
   fetch(f,{priority:'low'}).then(r=>r.blob()).then(nx,nx)};
  for(let c=0;c<2;c++)one()}
-document.getElementById('startBtn').onclick=()=>{document.getElementById('start').remove();sfx('click');go(1);setTimeout(preloadAll,1500)};
+document.getElementById('startBtn').onclick=()=>{document.getElementById('start').remove();try{AC&&AC.resume()}catch(e){}loadSfx();MAIN.__id='sfx_click';MAIN.src='aud/sfx_click.mp3';MAIN.play().catch(()=>{});go(1);setTimeout(preloadAll,1500)};
 }
 </script>
 </body>
