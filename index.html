@@ -33,7 +33,8 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 .nb img{width:72px;height:72px}
 .next{position:absolute;left:1051px;top:628px;width:192px;height:63px;border-radius:999px;border:0;background:var(--tq);color:#fff;font-weight:700;font-size:24px;cursor:pointer;z-index:5;box-shadow:0 4px 0 var(--tqd)}
 .next:disabled{background:#b9c9cf;box-shadow:0 4px 0 #94a6ad;cursor:not-allowed}
-.next.glow{animation:glow 1s 3}
+.next.glow{animation:glow .9s 2}
+.pulse2{animation:pulse 1.1s 2}
 .ttl{position:absolute;left:57px;width:1164px;top:81px;height:76px;display:flex;align-items:center;justify-content:center;margin:0;font-weight:700;font-size:40px;color:var(--or)}
 .ttl.ink{color:var(--ink);font-size:36px}
 .toast{position:absolute;left:640px;top:628px;transform:translateX(-50%);min-height:63px;max-width:780px;padding:12px 26px;border-radius:18px;font-size:24px;font-weight:700;background:#fff;box-shadow:0 6px 18px #24323f33;border:4px solid;display:none;z-index:20;text-align:center;white-space:nowrap}
@@ -258,7 +259,7 @@ const ENDS={plays:['play','s'],reads:['read','s'],draws:['draw','s'],sings:['sin
 const hl=s=>s.replace(/\b(plays|reads|draws|sings|watches|brushes|washes|goes)\b/g,w=>{const[b,e]=ENDS[w];return `${b}<span class="${e==='s'?'es-s':'es-es'}">${e}</span>`});
 function chrome(o){return `${o.chip?`<div class="chip">${o.chip}</div>`:''}${o.stars?`<div class="starbox" id="starbox">${im('icon_star','')}<span>Stars: <b id="starn">${S.stars}</b></span></div>`:''}
  ${o.back?`<button class="nb" style="left:33px" data-go="${o.back}" aria-label="Back">${im('btn_back','')}</button>`:''}${o.home?`<button class="nb" style="left:120px" data-go="6" aria-label="Home (menu)">${im('btn_home','')}</button>`:''}
- ${o.next?`<button class="next${o.next==='on'?' glow':''}" id="next" data-go="${o.nextTo}" ${o.next==='off'?'disabled':''}>${o.label||'NEXT'}&nbsp; ▶</button>`:''}<div class="toast" id="toast"></div>`}
+ ${o.next?`<button class="next" id="next" data-go="${o.nextTo}" ${o.next==='off'?'disabled':''}>${o.label||'NEXT'}&nbsp; ▶</button>`:''}<div class="toast" id="toast"></div>`}
 const ACT={15:1,16:1,17:1,19:1,21:1,22:1};
 function actDone(){if(!ACT[CUR]||S.act[CUR])return;S.act[CUR]=1;const ft=!S.err;S.stars=Math.min(14,S.stars+1);later(()=>{const n=$('#next');if(n)addStar(n,true)},500);if(ft)later(()=>sfx('ding'),1500)}
 function enableNext(){const b=$('#next');if(b&&b.disabled){b.disabled=false;b.classList.add('glow')}}
@@ -411,7 +412,7 @@ V.forEach(([w,s],i)=>{const n=7+i;R[n]={r:()=>`<button class="pic" id="pic" disa
    ring.style.transition=`stroke-dashoffset ${dur}s linear`;ring.style.strokeDashoffset=0;ws.forEach(k=>k.classList.remove('on'));
    await wait(500);for(const k of ws){if(my!==run)return;k.classList.add('on');await wait((dur-0.8)/ws.length*1000)}
    await wait(300);if(my!==run)return;ws.forEach(k=>k.classList.remove('on'));
-   turn.classList.add('hide');again.classList.remove('hide');said.classList.remove('hide');said.classList.add('pulse');anim(said,'bounce');pic.disabled=false};
+   turn.classList.add('hide');again.classList.remove('hide');said.classList.remove('hide');said.classList.add('pulse2');pic.disabled=false};
   again.onclick=()=>{sfx('click');myTurn()};
   say().then(after);later(()=>after(true),9000);
   said.onclick=()=>{said.classList.add('hide');again.classList.add('hide');S.vd[i]=1;addStar(said);enableNext()}}}});
@@ -647,7 +648,7 @@ R[33]={r:()=>`<div class="a" style="${box(140,105,1000,489,'background:#ffffffe8
  ${chrome({chip:'References',back:32,home:1})}`,i:()=>{}};
 
 /* ---------- navigation ---------- */
-let CUR=0;function go(n){if(!R[n])return;CUR=n;S.err=0;TOK++;stopAudio();timers.forEach(clearTimeout);timers=[];slideEl.innerHTML=R[n].r();try{R[n].i()}catch(e){console.error(e)}}
+let CUR=0;function go(n){if(!R[n])return;CUR=n;S.err=0;TOK++;{const t0=TOK;setTimeout(()=>{if(t0!==TOK)return;const nb=$('#next');if(nb&&!nb.disabled&&!nb.classList.contains('glow')&&(!curA||curA.paused)){nb.classList.add('glow')}},2500)}stopAudio();timers.forEach(clearTimeout);timers=[];slideEl.innerHTML=R[n].r();try{R[n].i()}catch(e){console.error(e)}}
 window.__go=go;
 document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}},{passive:true});
 const SECEND={16:'vocab',17:'listen',19:'grammar',22:'grammarB',23:'summary'};
