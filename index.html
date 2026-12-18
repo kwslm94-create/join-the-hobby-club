@@ -58,7 +58,6 @@ img{display:block;-webkit-user-drag:none;user-select:none}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #1fb5aeaa}50%{box-shadow:0 0 0 16px #1fb5ae00}}
 @keyframes glow{50%{box-shadow:0 0 0 12px #1fb5ae55,0 4px 0 var(--tqd)}}
 @keyframes bump{50%{transform:scale(1.2)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -234,7 +233,7 @@ const wait=ms=>new Promise(r=>later(r,ms));
 let curA=null;
 function stopAudio(){if(curA){const f=curA.__fin;curA.pause();curA=null;if(f)f(false)}}
 const AUD={},MAIN=new Audio();MAIN.preload='auto';MAIN.setAttribute('playsinline','');
-function getA(id){const u='aud/'+id+'.mp3';if(MAIN.__id!==id){MAIN.__id=id;MAIN.src=u;MAIN.onloadedmetadata=null}AUD[id]=MAIN;return MAIN}
+const BLOB={};function getA(id){const u=BLOB[id]||('aud/'+id+'.mp3');if(MAIN.__id!==id){MAIN.__id=id;MAIN.src=u;MAIN.onloadedmetadata=null}AUD[id]=MAIN;return MAIN}
 function play(id,cues=[]){const tok=TOK;return new Promise(res=>{stopAudio();const a=getA(id);try{a.currentTime=0}catch(e){}curA=a;let done=false,ci=0;
  const run=()=>{while(ci<cues.length&&a.currentTime>=cues[ci][0]){const f=cues[ci++][1];if(tok===TOK)f()}};
  const iv=setInterval(run,40);timers.push(iv);
@@ -659,7 +658,7 @@ slideEl.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b
 const PRE_Q=["img/clubhouse_sign.png", "img/char_ahmed_wave.png", "img/char_noor_wave.png", "img/char_kitty_wave.png", "img/char_ahmed_point.png", "img/btn_back.png", "img/icon_football.png", "img/icon_speaker.png", "img/icon_book.png", "img/icon_crayons.png", "img/icon_music.png", "aud/aud_s01_welcome.mp3", "aud/aud_s02_name.mp3", "aud/aud_s03_book.mp3", "aud/aud_s03_click.mp3", "aud/aud_s03_crayons.mp3", "aud/aud_s03_football.mp3", "aud/aud_s03_intro.mp3", "aud/aud_s03_music.mp3", "vid/vid_s04_meet_the_club.mp4", "img/btn_home.png", "aud/aud_s05_objectives.mp3", "aud/aud_s06_menu.mp3", "img/icon_replay.png", "aud/aud_s06_stamp.mp3", "aud/aud_v01_play.mp3", "img/icon_o1.png", "aud/aud_v01_sentence.mp3", "aud/aud_v02_read.mp3", "img/icon_o2.png", "aud/aud_v03_draw.mp3", "aud/aud_v04_sing.mp3", "img/icon_o3.png", "aud/aud_v05_sentence.mp3", "aud/aud_v05_watch.mp3", "img/icon_o4.png", "aud/aud_v06_brush.mp3", "aud/aud_v07_sentence.mp3", "img/icon_lock.png", "aud/aud_v07_wash.mp3", "aud/aud_v08_go.mp3", "img/icon_star.png", "aud/aud_s15_instruction.mp3", "aud/aud_s16_instruction.mp3", "img/img_v01_play.png", "aud/aud_s17_instruction.mp3", "aud/aud_s17_row1.mp3", "img/img_v02_read.png", "aud/aud_s17_row2.mp3", "aud/aud_s17_row3.mp3", "img/img_v03_draw.png", "aud/aud_s18_ahmed.mp3", "aud/aud_s18_kitty.mp3", "img/img_v04_sing.png", "aud/aud_s18_noor.mp3", "aud/aud_s18_rule.mp3", "img/img_v05_watch.png", "aud/aud_s19_instruction.mp3", "aud/aud_s20_brush.mp3", "img/img_v06_brush.png", "aud/aud_s20_go.mp3", "aud/aud_s20_rule.mp3", "img/img_v07_wash.png", "aud/aud_s20_wash.mp3", "aud/aud_s20_watch.mp3", "img/img_v08_go.png", "aud/aud_s21_instruction.mp3", "aud/aud_s22_add_es.mp3", "img/char_kitty_pencil.png", "aud/aud_s22_add_s.mp3", "aud/aud_s22_instruction.mp3", "img/char_ahmed_cheer.png", "aud/aud_s22_look_end.mp3", "aud/aud_s22_s1.mp3", "img/char_noor_cheer.png", "aud/aud_s22_s2.mp3", "aud/aud_s22_s3.mp3", "img/char_kitty_cheer.png", "aud/aud_s22_s4.mp3", "aud/aud_s22_try_again.mp3", "img/icon_star_empty.png", "aud/aud_s23_brushes.mp3", "aud/aud_s23_draws.mp3", "img/bg_hills.jpg", "aud/aud_s23_goes.mp3", "aud/aud_s23_plays.mp3", "img/char_noor_point.png", "aud/aud_s23_reads.mp3", "aud/aud_s23_sings.mp3", "img/icon_tick.png", "aud/aud_s23_summary.mp3", "aud/aud_s23_washes.mp3", "aud/aud_s23_watches.mp3", "aud/aud_s24_quiz.mp3", "aud/aud_s25_q1.mp3", "aud/aud_s26_q2.mp3", "aud/aud_s27_q3.mp3", "aud/aud_s28_q4.mp3", "aud/aud_s29_q5.mp3", "aud/aud_s30_pass.mp3", "aud/aud_s30_retry.mp3", "aud/aud_s31_complete.mp3", "aud/aud_s32_more.mp3"];
 function preloadAll(){const q=PRE_Q;let k=0;
  const one=()=>{if(k>=q.length)return;const f=q[k++];let done=false;const nx=()=>{if(done)return;done=true;setTimeout(one,60)};setTimeout(nx,10000);
-  fetch(f,{priority:'low'}).then(r=>r.blob()).then(nx,nx)};
+  fetch(f,{priority:'low'}).then(r=>r.ok?r.blob():null).then(b=>{const m=f.match(/^aud\/(.+)\.mp3$/);if(b&&m)BLOB[m[1]]=URL.createObjectURL(b);nx()},nx)};
  for(let c=0;c<2;c++)one()}
 document.getElementById('startBtn').onclick=()=>{document.getElementById('start').remove();try{AC&&AC.resume()}catch(e){}loadSfx();MAIN.__id='sfx_click';MAIN.src='aud/sfx_click.mp3';MAIN.play().catch(()=>{});go(1);setTimeout(preloadAll,1500)};
 }
