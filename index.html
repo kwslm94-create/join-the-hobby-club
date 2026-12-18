@@ -414,7 +414,7 @@ V.forEach(([w,s],i)=>{const n=7+i;R[n]={r:()=>`<button class="pic" id="pic" disa
    turn.classList.add('hide');again.classList.remove('hide');said.classList.remove('hide');said.classList.add('pulse2');pic.disabled=false};
   again.onclick=()=>{sfx('click');myTurn()};
   say().then(after);later(()=>after(true),9000);
-  said.onclick=()=>{said.classList.add('hide');again.classList.add('hide');S.vd[i]=1;addStar(said);enableNext()}}}});
+  said.onclick=()=>{S.vd[i]=1;addStar(said);said.classList.add('hide');again.classList.add('hide');enableNext()}}}});
 
 const DX=[107,385,663,942],WX=[122,400,679,957];
 function matchSlide(n,chip,words,pics,end,aid){R[n]={r:()=>`<h1 class="ttl ink"><span class="ico">✋</span>Drag and match.</h1>
